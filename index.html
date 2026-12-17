@@ -1,62 +1,361 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111116">
-<title>Mesa Arcana — RPG</title>
-<link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.R.I.S. | Terminal da Ordem</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --panel-bg: #131318;
+            --border-color: #272732;
+            --accent-red: #e11d48;
+            --accent-purple: #7c3aed;
+            --accent-blue: #2563eb;
+            --text-main: #e4e4e7;
+            --text-muted: #a1a1aa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Cabeçalho estilo Terminal */
+        header {
+            background-color: #070709;
+            border-bottom: 2px solid var(--accent-red);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--accent-red);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            background: rgba(225, 29, 72, 0.15);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Layout Principal */
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Inputs de Identificação */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            background-color: #09090b;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-red);
+        }
+
+        /* Barras de Status (PV, SAN, PE) */
+        .stat-bar-container {
+            margin-bottom: 15px;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .stat-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-controls input {
+            width: 55px;
+            text-align: center;
+            padding: 3px;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 14px;
+            background-color: #09090b;
+            border-radius: 7px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .pv-fill { background-color: var(--accent-red); }
+        .san-fill { background-color: var(--accent-purple); }
+        .pe-fill { background-color: var(--accent-blue); }
+
+        /* Atributos */
+        .attributes-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .attr-box {
+            background: #09090b;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.1s;
+        }
+
+        .attr-box:hover {
+            border-color: var(--accent-red);
+            transform: translateY(-2px);
+        }
+
+        .attr-box span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        .attr-box input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        /* Rolador de Dados */
+        .dice-panel {
+            background: #09090b;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .dice-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        button.btn-dice {
+            background-color: #1e1e26;
+            color: #fff;
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button.btn-dice:hover {
+            background-color: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        .dice-result {
+            background-color: #131318;
+            border-left: 3px solid var(--accent-red);
+            padding: 10px 15px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Perícias */
+        .skills-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .skill-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #09090b;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        .skill-item button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 2px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .skill-item button:hover {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        /* Botão Salvar */
+        .save-bar {
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            background-color: #be123c;
+        }
+    </style>
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar">
-  <div class="brand">
-    <div class="brand-mark">✦</div>
-    <div><b>MESA ARCANA</b><small>GERENCIADOR DE RPG</small></div>
-  </div>
-  <div class="side-label">ESPAÇO DE JOGO</div>
-  <nav id="nav">
-    <button class="nav-item active" data-view="home">⌂ <span>Visão geral</span></button>
-    <button class="nav-item" data-view="characters">♙ <span>Personagens</span></button>
-    <button class="nav-item" data-view="campaigns">▤ <span>Campanhas</span></button>
-    <button class="nav-item" data-view="gm">◈ <span>Painel do mestre</span></button>
-    <button class="nav-item" data-view="library">▣ <span>Biblioteca</span></button>
-    <button class="nav-item" data-view="dice">⚄ <span>Rolagem de dados</span></button>
-    <button class="nav-item" data-view="combat">⚔ <span>Combate</span></button>
-  </nav>
-  <div class="sidebar-bottom">
-    <div class="status-dot"></div>
-    <span>Dados salvos neste navegador</span>
-  </div>
-</aside>
 
-<main class="main">
-<header class="topbar">
-  <div>
-    <div class="eyebrow">SEU UNIVERSO, SUAS REGRAS</div>
-    <h1 id="page-title">Visão geral</h1>
-  </div>
-  <div class="top-actions">
-    <button class="btn subtle" id="import-btn">Importar</button>
-    <button class="btn primary" id="export-btn">Exportar backup</button>
-    <input type="file" id="import-file" accept="application/json" hidden>
-  </div>
-</header>
+    <header>
+        <div class="logo">C.R.I.S. <span>// ORDO REALITAS</span></div>
+        <div class="status-badge">Conexão Segura Ativa</div>
+    </header>
 
-<div id="app" class="content"></div>
-
-<footer>
-MESA ARCANA <span>•</span> Projeto independente para organizar suas mesas de RPG.
-</footer>
-</main>
-</div>
-
-<div class="modal-backdrop" id="modal-backdrop">
-  <section class="modal" id="modal"></section>
-</div>
-<div class="toast" id="toast"></div>
-
-<script src="app.js"></script>
-</body>
-</html>
+    <div class="container">
+        <!-- Coluna Esquerda: Ficha Principal -->
+        <div class="card">
+            <h2>Dossiê do Agente</h2>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Nome do Personagem</label>
+                    <input type="text" id="charName" placeholder="Ex: Arthur Cervero">
+                </div>
+                <div class="input-group">
+                    <label>Jogador</label>
+                    <input type="text" id="playerName" placeholder="Seu nome">
+                </div>
+                <div class="input-group">
+                    <label>Classe</label>
+                    <select id="charClass">
+                        <option value="Combatente">Combatente</option>
+                        <option value="Especialista">Especialista</option>
+                        <option value="Ocultista">Ocultista</option>
+                        <option value="Mundano">Mundano</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>NEX (%)</label>
+                    <input type="number" id="charNex" value="5" min="0" max="99" step="5">
