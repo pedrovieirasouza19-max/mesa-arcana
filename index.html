@@ -1,199 +1,579 @@
-                        <input type="number" id="pvAtual" value="20" oninput="updateBars()"> /
-                        <input type="number" id="pvMax" value="20" oninput="updateBars()">
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.R.I.S. | Terminal Completo da Ordem</title>
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --panel-bg: #121217;
+            --card-inner: #181820;
+            --border-color: #272734;
+            --accent-red: #e11d48;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        header { background-color: #050507; border-bottom: 2px solid var(--accent-red); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: 3px; color: #fff; }
+        .logo span { color: var(--accent-red); }
+        .nav-tabs { display: flex; background: #0d0d12; border-bottom: 1px solid var(--border-color); padding: 0 20px; overflow-x: auto; }
+        .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 14px 20px; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s; white-space: nowrap; }
+        .tab-btn:hover { color: #fff; }
+        .tab-btn.active { color: var(--accent-red); border-bottom-color: var(--accent-red); }
+        .main-wrapper { max-width: 1250px; margin: 20px auto; padding: 0 20px; width: 100%; flex: 1; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .grid-2-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .grid-2-col { grid-template-columns: 1fr; } }
+        .card { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .card h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: bold; }
+        input, select { background: #09090b; border: 1px solid var(--border-color); color: #fff; padding: 8px 10px; border-radius: 4px; font-size: 0.9rem; }
+        input:focus, select:focus { outline: none; border-color: var(--accent-red); }
+        .stat-bar-container { margin-bottom: 14px; }
+        .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-weight: bold; font-size: 0.85rem; }
+        .stat-controls { display: flex; align-items: center; gap: 5px; }
+        .stat-controls input { width: 52px; text-align: center; padding: 3px; }
+        .bar-bg { width: 100%; height: 12px; background: #09090b; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); }
+        .bar-fill { height: 100%; transition: width 0.3s ease; }
+        .pv-fill { background: var(--accent-red); }
+        .san-fill { background: var(--accent-purple); }
+        .pe-fill { background: var(--accent-blue); }
+        .attributes-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+        .attr-box { background: #09090b; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 4px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .attr-box:hover { border-color: var(--accent-red); transform: translateY(-2px); }
+        .attr-box span { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: bold; }
+        .attr-box input { width: 100%; border: none; background: transparent; text-align: center; font-size: 1.3rem; font-weight: bold; color: #fff; margin-top: 2px; }
+        .dice-panel { background: #09090b; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; margin-top: 15px; }
+        .dice-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        button.btn-dice { background: #1e1e26; color: #fff; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button.btn-dice:hover { background: var(--accent-red); border-color: var(--accent-red); }
+        .dice-result { background: #121217; border-left: 3px solid var(--accent-red); padding: 10px; font-family: monospace; font-size: 0.9rem; min-height: 40px; }
+        .skills-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+        .skill-item { display: flex; justify-content: space-between; align-items: center; background: #09090b; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color); font-size: 0.82rem; }
+        .skill-item button { background: transparent; border: 1px solid var(--border-color); color: #fff; padding: 2px 7px; border-radius: 3px; cursor: pointer; font-size: 0.72rem; }
+        .skill-item button:hover { border-color: var(--accent-red); color: var(--accent-red); }
+        .catalog-item { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .catalog-info h4 { font-size: 0.95rem; color: #fff; margin-bottom: 4px; }
+        .catalog-info p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+        .tag { display: inline-block; font-size: 0.7rem; padding: 2px 6px; border-radius: 3px; text-transform: uppercase; font-weight: bold; margin-right: 5px; margin-bottom: 4px; }
+        .tag-sangue { background: rgba(225, 29, 72, 0.2); color: #fb7185; border: 1px solid #e11d48; }
+        .tag-morte { background: rgba(161, 161, 170, 0.2); color: #e4e4e7; border: 1px solid #71717a; }
+        .tag-conhecimento { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #eab308; }
+        .tag-energia { background: rgba(139, 92, 246, 0.2); color: #c084fc; border: 1px solid #8b5cf6; }
+        .tag-medo { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid #3b82f6; }
+        .tag-neutral { background: #272734; color: #d4d4d8; }
+        .btn-action { background: var(--accent-red); color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .btn-action:hover { background: #be123c; }
+        .btn-remove { background: #3f3f46; }
+        .btn-remove:hover { background: #52525b; }
+        .save-bar { background: #070709; border-top: 1px solid var(--border-color); padding: 15px 30px; display: flex; justify-content: flex-end; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">C.R.I.S. <span>// TERMINAL DE AGENTES</span></div>
+    <div style="font-size: 0.8rem; color: var(--accent-red); font-weight: bold;">SISTEMA ORDO REALITAS v1.3</div>
+</header>
+
+<div class="nav-tabs">
+    <button class="tab-btn active" onclick="openTab('tab-ficha', this)">1. Ficha & Atributos</button>
+    <button class="tab-btn" onclick="openTab('tab-habilidades', this)">2. Trilhas & Poderes</button>
+    <button class="tab-btn" onclick="openTab('tab-rituais', this)">3. Grimório de Rituais</button>
+    <button class="tab-btn" onclick="openTab('tab-arsenal', this)">4. Arsenal & Armas</button>
+</div>
+
+<div class="main-wrapper">
+    <!-- ABA 1 -->
+    <div id="tab-ficha" class="tab-content active">
+        <div class="grid-2-col">
+            <div>
+                <div class="card">
+                    <h2>Identificação do Agente</h2>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Nome do Personagem</label>
+                            <input type="text" id="charName" placeholder="Ex: Joui Jouki">
+                        </div>
+                        <div class="input-group">
+                            <label>Origem</label>
+                            <input type="text" id="charOrigin" placeholder="Ex: Lutador, Acadêmico...">
+                        </div>
+                        <div class="input-group">
+                            <label>Classe</label>
+                            <select id="charClass" onchange="updateTrilhas()">
+                                <option value="Combatente">Combatente</option>
+                                <option value="Especialista">Especialista</option>
+                                <option value="Ocultista">Ocultista</option>
+                                <option value="Sobrevivente">Sobrevivente (SaH)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Trilha</label>
+                            <select id="charTrilha"></select>
+                        </div>
+                        <div class="input-group">
+                            <label>NEX (%) / Estágio</label>
+                            <input type="number" id="charNex" value="5" min="0" max="99" step="5">
+                        </div>
+                        <div class="input-group" style="justify-content: flex-end;">
+                            <button class="btn-action" style="height: 36px;" onclick="calcAutoStats()">Calcular PV/SAN/PE pelo NEX</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>Status Vitais</h2>
+                        <div class="stat-bar-container">
+                            <div class="stat-header">
+                                <span style="color: var(--accent-red);">PONTOS DE VIDA (PV)</span>
+                                <div class="stat-controls">
+                                    <input type="number" id="pvAtual" value="20" oninput="updateBars()"> /
+                                    <input type="number" id="pvMax" value="20" oninput="updateBars()">
+                                </div>
+                            </div>
+                            <div class="bar-bg"><div class="bar-fill pv-fill" id="pvBar" style="width: 100%;"></div></div>
+                        </div>
+
+                        <div class="stat-bar-container">
+                            <div class="stat-header">
+                                <span style="color: var(--accent-purple);">SANIDADE (SAN)</span>
+                                <div class="stat-controls">
+                                    <input type="number" id="sanAtual" value="12" oninput="updateBars()"> /
+                                    <input type="number" id="sanMax" value="12" oninput="updateBars()">
+                                </div>
+                            </div>
+                            <div class="bar-bg"><div class="bar-fill san-fill" id="sanBar" style="width: 100%;"></div></div>
+                        </div>
+
+                        <div class="stat-bar-container">
+                            <div class="stat-header">
+                                <span style="color: var(--accent-blue);">PONTOS DE ESFORÇO (PE)</span>
+                                <div class="stat-controls">
+                                    <input type="number" id="peAtual" value="2" oninput="updateBars()"> /
+                                    <input type="number" id="peMax" value="2" oninput="updateBars()">
+                                </div>
+                            </div>
+                            <div class="bar-bg"><div class="bar-fill pe-fill" id="peBar" style="width: 100%;"></div></div>
+                        </div>
+
+                        <h2>Atributos (Clique na sigla para rolar)</h2>
+                        <div class="attributes-grid">
+                            <div class="attr-box" onclick="rollAttribute('AGI', 'attrAgi')">
+                                <span>AGI</span>
+                                <input type="number" id="attrAgi" value="1" min="0" max="5" onclick="event.stopPropagation()">
+                            </div>
+                            <div class="attr-box" onclick="rollAttribute('FOR', 'attrFor')">
+                                <span>FOR</span>
+                                <input type="number" id="attrFor" value="1" min="0" max="5" onclick="event.stopPropagation()">
+                            </div>
+                            <div class="attr-box" onclick="rollAttribute('INT', 'attrInt')">
+                                <span>INT</span>
+                                <input type="number" id="attrInt" value="1" min="0" max="5" onclick="event.stopPropagation()">
+                            </div>
+                            <div class="attr-box" onclick="rollAttribute('PRE', 'attrPre')">
+                                <span>PRE</span>
+                                <input type="number" id="attrPre" value="1" min="0" max="5" onclick="event.stopPropagation()">
+                            </div>
+                            <div class="attr-box" onclick="rollAttribute('VIG', 'attrVig')">
+                                <span>VIG</span>
+                                <input type="number" id="attrVig" value="1" min="0" max="5" onclick="event.stopPropagation()">
+                            </div>
+                        </div>
+
+                        <div class="dice-panel">
+                            <label style="display:block; margin-bottom:8px;">Terminal de Rolagem</label>
+                            <div class="dice-buttons">
+                                <button class="btn-dice" onclick="rollSimple(20)">d20</button>
+                                <button class="btn-dice" onclick="rollSimple(12)">d12</button>
+                                <button class="btn-dice" onclick="rollSimple(10)">d10</button>
+                                <button class="btn-dice" onclick="rollSimple(8)">d8</button>
+                                <button class="btn-dice" onclick="rollSimple(6)">d6</button>
+                                <button class="btn-dice" onclick="rollSimple(4)">d4</button>
+                            </div>
+                            <div class="dice-result" id="diceOutput">Aguardando comando de rolagem...</div>
+                        </div>
                     </div>
                 </div>
-                <div class="bar-bg"><div class="bar-fill pv-fill" id="pvBar" style="width: 100%;"></div></div>
-            </div>
 
-            <div class="stat-bar-container">
-                <div class="stat-header">
-                    <span style="color: var(--accent-purple);">SANIDADE (SAN)</span>
-                    <div class="stat-controls">
-                        <input type="number" id="sanAtual" value="12" oninput="updateBars()"> /
-                        <input type="number" id="sanMax" value="12" oninput="updateBars()">
+                <div>
+                    <div class="card">
+                        <h2>Perícias</h2>
+                        <div class="skills-list" id="skillsContainer"></div>
                     </div>
                 </div>
-                <div class="bar-bg"><div class="bar-fill san-fill" id="sanBar" style="width: 100%;"></div></div>
-            </div>
-
-            <div class="stat-bar-container">
-                <div class="stat-header">
-                    <span style="color: var(--accent-blue);">PONTOS DE ESFORÇO (PE)</span>
-                    <div class="stat-controls">
-                        <input type="number" id="peAtual" value="5" oninput="updateBars()"> /
-                        <input type="number" id="peMax" value="5" oninput="updateBars()">
-                    </div>
-                </div>
-                <div class="bar-bg"><div class="bar-fill pe-fill" id="peBar" style="width: 100%;"></div></div>
-            </div>
-
-            <h2>Atributos (Clique na sigla para rolar)</h2>
-            <div class="attributes-grid">
-                <div class="attr-box" onclick="rollAttribute('AGI', 'attrAgi')">
-                    <span>AGI</span>
-                    <input type="number" id="attrAgi" value="2" min="0" max="10" onclick="event.stopPropagation()">
-                </div>
-                <div class="attr-box" onclick="rollAttribute('FOR', 'attrFor')">
-                    <span>FOR</span>
-                    <input type="number" id="attrFor" value="1" min="0" max="10" onclick="event.stopPropagation()">
-                </div>
-                <div class="attr-box" onclick="rollAttribute('INT', 'attrInt')">
-                    <span>INT</span>
-                    <input type="number" id="attrInt" value="2" min="0" max="10" onclick="event.stopPropagation()">
-                </div>
-                <div class="attr-box" onclick="rollAttribute('PRE', 'attrPre')">
-                    <span>PRE</span>
-                    <input type="number" id="attrPre" value="1" min="0" max="10" onclick="event.stopPropagation()">
-                </div>
-                <div class="attr-box" onclick="rollAttribute('VIG', 'attrVig')">
-                    <span>VIG</span>
-                    <input type="number" id="attrVig" value="1" min="0" max="10" onclick="event.stopPropagation()">
-                </div>
-            </div>
-
-            <div class="dice-panel">
-                <label style="display:block; margin-bottom: 8px;">Terminal de Rolagem</label>
-                <div class="dice-buttons">
-                    <button class="btn-dice" onclick="rollSimple(20)">d20</button>
-                    <button class="btn-dice" onclick="rollSimple(12)">d12</button>
-                    <button class="btn-dice" onclick="rollSimple(10)">d10</button>
-                    <button class="btn-dice" onclick="rollSimple(8)">d8</button>
-                    <button class="btn-dice" onclick="rollSimple(6)">d6</button>
-                    <button class="btn-dice" onclick="rollSimple(4)">d4</button>
-                </div>
-                <div class="dice-result" id="diceOutput">Aguardando comando de rolagem...</div>
             </div>
         </div>
 
-        <div class="card">
-            <h2>Perícias Principais</h2>
-            <div class="skills-list" id="skillsContainer"></div>
-
-            <h2 style="margin-top: 20px;">Inventário & Rituais</h2>
-            <textarea id="notes" placeholder="Anote aqui suas armas, proteções, itens paranormais e rituais..."></textarea>
+        <!-- ABA 2: TRILHAS & PODERES -->
+        <div id="tab-habilidades" class="tab-content">
+            <div class="grid-2-col">
+                <div class="card">
+                    <h2>Habilidades Adquiridas na Ficha</h2>
+                    <div id="myPowersList"></div>
+                </div>
+                <div class="card">
+                    <h2>Catálogo de Poderes (Classe, Trilha e Paranormais)</h2>
+                    <input type="text" id="searchPower" placeholder="Buscar poder ou classe..." onkeyup="renderPowerCatalog()" style="width:100%; margin-bottom:12px;">
+                    <div id="powerCatalogList" style="max-height: 500px; overflow-y: auto;"></div>
+                </div>
+            </div>
         </div>
+
+        <!-- ABA 3: GRIMÓRIO DE RITUAIS -->
+        <div id="tab-rituais" class="tab-content">
+            <div class="grid-2-col">
+                <div class="card">
+                    <h2>Rituais Aprendidos</h2>
+                    <div id="myRitualsList"></div>
+                </div>
+                <div class="card">
+                    <h2>Banco de Rituais (Todos os Elementos)</h2>
+                    <select id="filterElement" onchange="renderRitualCatalog()" style="width:100%; margin-bottom:12px;">
+                        <option value="TODOS">Todos os Elementos</option>
+                        <option value="Sangue">Sangue</option>
+                        <option value="Morte">Morte</option>
+                        <option value="Conhecimento">Conhecimento</option>
+                        <option value="Energia">Energia</option>
+                        <option value="Medo">Medo</option>
+                    </select>
+                    <div id="ritualCatalogList" style="max-height: 500px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 4: ARSENAL & ARMAS -->
+        <div id="tab-arsenal" class="tab-content">
+            <div class="grid-2-col">
+                <div class="card">
+                    <h2>Equipamentos & Armas da Ficha</h2>
+                    <div id="myWeaponsList"></div>
+                </div>
+                <div class="card">
+                    <h2>Arsenal da Ordem (Armas & Proteções)</h2>
+                    <input type="text" id="searchWeapon" placeholder="Buscar arma ou proteção..." onkeyup="renderWeaponCatalog()" style="width:100%; margin-bottom:12px;">
+                    <div id="weaponCatalogList" style="max-height: 500px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="save-bar">
-        <button class="btn-primary" onclick="saveSheet()">SALVAR FICHA NO NAVEGADOR</button>
+        <button class="btn-action" style="padding: 12px 24px; font-size: 0.9rem;" onclick="saveSheet()">SALVAR FICHA NO NAVEGADOR</button>
     </div>
 
     <script>
-        const pericias = [
-            { nome: "Acrobacia", attr: "attrAgi" },
-            { nome: "Atletismo", attr: "attrFor" },
-            { nome: "Ciências", attr: "attrInt" },
-            { nome: "Crime", attr: "attrAgi" },
-            { nome: "Diplomacia", attr: "attrPre" },
-            { nome: "Enganação", attr: "attrPre" },
-            { nome: "Fortitude", attr: "attrVig" },
-            { nome: "Furtividade", attr: "attrAgi" },
-            { nome: "Iniciativa", attr: "attrAgi" },
-            { nome: "Intimidação", attr: "attrPre" },
-            { nome: "Intuição", attr: "attrPre" },
-            { nome: "Investigação", attr: "attrInt" },
-            { nome: "Luta", attr: "attrFor" },
-            { nome: "Medicina", attr: "attrInt" },
-            { nome: "Ocultismo", attr: "attrInt" },
-            { nome: "Percepção", attr: "attrPre" },
-            { nome: "Pontaria", attr: "attrAgi" },
-            { nome: "Reflexos", attr: "attrAgi" },
-            { nome: "Tecnologia", attr: "attrInt" },
-            { nome: "Vontade", attr: "attrPre" }
-        ];
-
-        const skillsContainer = document.getElementById('skillsContainer');
-        pericias.forEach((p, index) => {
-            const div = document.createElement('div');
-            div.className = 'skill-item';
-            div.innerHTML = `<span>${p.nome}</span>
-                <div>
-                    <select id="treino_${index}" style="padding: 2px; font-size: 0.75rem; margin-right: 4px;">
-                        <option value="0">+0</option>
-                        <option value="5">+5</option>
-                        <option value="10">+10</option>
-                        <option value="15">+15</option>
-                    </select>
-                    <button onclick="rollSkill('${p.nome}', '${p.attr}', ${index})">Rolar</button>
-                </div>`;
-            skillsContainer.appendChild(div);
-        });
-
-        function updateBars() {
-            const stats = ['pv', 'san', 'pe'];
-            stats.forEach(s => {
-                const atual = parseFloat(document.getElementById(s + 'Atual').value) || 0;
-                const max = parseFloat(document.getElementById(s + 'Max').value) || 1;
-                const pct = Math.max(0, Math.min(100, (atual / max) * 100));
-                document.getElementById(s + 'Bar').style.width = pct + '%';
-            });
-        }
-
-        function rollSimple(sides) {
-            const res = Math.floor(Math.random() * sides) + 1;
-            document.getElementById('diceOutput').innerHTML = `> Rolagem d${sides}: <strong style="color: #fff; margin-left: 8px; font-size: 1.2rem;">${res}</strong>`;
-        }
-
-        function rollAttribute(label, attrId, bonus = 0, skillName = '') {
-            const diceCount = parseInt(document.getElementById(attrId).value) || 0;
-            let rolls = [];
-            let finalResult = 0;
-
-            if (diceCount <= 0) {
-                const r1 = Math.floor(Math.random() * 20) + 1;
-                const r2 = Math.floor(Math.random() * 20) + 1;
-                rolls = [r1, r2];
-                finalResult = Math.min(r1, r2) + bonus;
-            } else {
-                for (let i = 0; i < diceCount; i++) {
-                    rolls.push(Math.floor(Math.random() * 20) + 1);
-                }
-                finalResult = Math.max(...rolls) + bonus;
-            }
-
-            const title = skillName ? `${skillName} (${label})` : `Teste de ${label}`;
-            const bonusText = bonus > 0 ? ` + ${bonus}` : '';
-            document.getElementById('diceOutput').innerHTML = `> ${title}: [${rolls.join(', ')}]${bonusText} = <strong style="color: #e11d48; margin-left: 8px; font-size: 1.2rem;">${finalResult}</strong>`;
-        }
-
-        function rollSkill(name, attrId, index) {
-            const bonus = parseInt(document.getElementById(`treino_${index}`).value) || 0;
-            rollAttribute(attrId.replace('attr', '').toUpperCase(), attrId, bonus, name);
-        }
-
-        function saveSheet() {
-            const data = {
-                charName: document.getElementById('charName').value,
-                playerName: document.getElementById('playerName').value,
-                charClass: document.getElementById('charClass').value,
-                charNex: document.getElementById('charNex').value,
-                pvAtual: document.getElementById('pvAtual').value,
-                pvMax: document.getElementById('pvMax').value,
-                sanAtual: document.getElementById('sanAtual').value,
-                sanMax: document.getElementById('sanMax').value,
-                peAtual: document.getElementById('peAtual').value,
-                peMax: document.getElementById('peMax').value,
-                attrAgi: document.getElementById('attrAgi').value,
-                attrFor: document.getElementById('attrFor').value,
-                attrInt: document.getElementById('attrInt').value,
-                attrPre: document.getElementById('attrPre').value,
-                attrVig: document.getElementById('attrVig').value,
-                notes: document.getElementById('notes').value
-            };
-            localStorage.setItem('cris_ficha_agente', JSON.stringify(data));
-            alert('Dossiê salvo com sucesso neste navegador!');
-        }
-
-        window.onload = function() {
-            const saved = localStorage.getItem('cris_ficha_agente');
-            if (saved) {
-                const data = JSON.parse(saved);
-                Object.keys(data).forEach(key => {
-                    if (document.getElementById(key)) {
-                        document.getElementById(key).value = data[key];
-                    }
-                });
-                updateBars();
-            }
+        const trilhasPorClasse = {
+            "Combatente": ["Nenhuma (NEX 5%)", "Aniquilador", "Comandante de Campo", "Guerreiro", "Operações Especiais", "Tropa de Choque", "Agente Secreto (SaH)", "Caçador (SaH)", "Monstruoso (SaH)"],
+            "Especialista": ["Nenhuma (NEX 5%)", "Atirador de Elite", "Infiltrador", "Médico de Campo", "Negociador", "Técnico", "Bibliotecário (SaH)", "Muambeiro (SaH)", "Perseverante (SaH)"],
+            "Ocultista": ["Nenhuma (NEX 5%)", "Conduíte", "Flagelador", "Graduado", "Intuitivo", "Lâmina Paranormal", "Exorcista (SaH)", "Parapsicólogo (SaH)", "Possuído (SaH)"],
+            "Sobrevivente": ["Trilha Única de Sobrevivente (Estágios 1 a 5)"]
         };
-sda
+
+        const catalogoPoderes = [
+            { nome: "Ataque Especial", tipo: "Combatente (5%)", desc: "Gasta PE para receber bônus no teste de ataque ou na rolagem de dano." },
+            { nome: "Golpe Pesado", tipo: "Poder de Combatente", desc: "Aumenta em +1 dado o dano de suas armas corpo a corpo." },
+            { nome: "Proteção Pesada", tipo: "Poder de Combatente", desc: "Recebe proficiência com proteções pesadas." },
+            { nome: "A Favorita", tipo: "Aniquilador (10%)", desc: "Reduz a categoria da sua arma escolhida em I." },
+            { nome: "Eclético", tipo: "Especialista (5%)", desc: "Gasta 2 PE para receber benefícios de treinado em uma perícia." },
+            { nome: "Perito", tipo: "Especialista (5%)", desc: "Gasta 2 PE para somar +1d6 (aumenta com NEX) em perícias escolhidas." },
+            { nome: "Mochila de Utilidades", tipo: "Poder de Especialista", desc: "Reduz a categoria e o espaço de um item escolhido." },
+            { nome: "Paramédico", tipo: "Médico de Campo (10%)", desc: "Usa Medicina para curar PV de aliados adjacentes." },
+{ nome: "Escolhido pelo Outro Lado", tipo: "Ocultista (5%)", desc: "Permite lançar rituais de 1º círculo (sobe até 4º círculo)." },
+{ nome: "Camuflar Ocultismo", tipo: "Poder de Ocultista", desc: "Gasta 2 PE para conjurar rituais sem componentes ou gestos óbvios." },
+{ nome: "Ampliar Ritual", tipo: "Conduíte (10%)", desc: "Gasta +2 PE para dobrar o alcance ou aumentar a área de um ritual." },
+{ nome: "Lâmina Maldita", tipo: "Lâmina Paranormal (10%)", desc: "Permite atacar com armas corpo a corpo usando Ocultismo." },
+{ nome: "Sangue de Ferro", tipo: "Poder Paranormal (Sangue)", desc: "Recebe +2 PV por NEX e imunidade a venenos/doenças com afinidade." },
+{ nome: "Potencial Aprimorado", tipo: "Poder Paranormal (Morte)", desc: "Recebe +1 PE por NEX." },
+{ nome: "Expansão de Conhecimento", tipo: "Poder Paranormal (Conhecimento)", desc: "Aprende um poder de outra classe que não a sua." },
+{ nome: "Afortunado", tipo: "Poder Paranormal (Energia)", desc: "Permite rolar novamente qualquer resultado 1 em dados de dano ou efeito." }
+];
+const catalogoRituais = [
+{ nome: "Amaldiçoar Arma", elem: "Sangue", circulo: "1º Círculo", desc: "Adiciona +1d6 de dano elemental à arma alvo." },
+{ nome: "Arma Atroz", elem: "Sangue", circulo: "1º Círculo", desc: "Fornece bônus de ataque e margem de ameaça em arma corpo a corpo." },
+{ nome: "Ódio Incontrolável", elem: "Sangue", circulo: "1º Círculo", desc: "Alvo entra em frenesi, ganhando bônus corpo a corpo mas impedido de ações calmas." },
+{ nome: "Hemofagia", elem: "Sangue", circulo: "2º Círculo", desc: "Causa dano de Sangue e recupera metade do dano causado em seus próprios PV." },
+{ nome: "Cicatrização", elem: "Morte", circulo: "1º Círculo", desc: "Acelera o tempo ao redor de feridas, curando 3d8+3 PV (envelhece o alvo em 1 ano)." },
+{ nome: "Decadência", elem: "Morte", circulo: "1º Círculo", desc: "Espirais de trevas causam 2d8+2 de dano de Morte no alvo." },
+{ nome: "Velocidade Mortal", elem: "Morte", circulo: "2º Círculo", desc: "Distorce o tempo do alvo, concedendo uma ação de movimento ou padrão extra." },
+{ nome: "Compreensão Paranormal", elem: "Conhecimento", circulo: "1º Círculo", desc: "Permite entender qualquer idioma escrito ou falado e ler mentes superficiais." },
+{ nome: "Perturbação", elem: "Conhecimento", circulo: "1º Círculo", desc: "Dá uma ordem direta ao alvo (Fuja, Largue, Caia, Pare ou Venha)." },
+{ nome: "Tela de Ruído", elem: "Energia", circulo: "2º Círculo", desc: "Cria uma barreira de estática que concede 30 PV temporários ou reduz dano pela metade." },
+{ nome: "Eletrocussão", elem: "Energia", circulo: "1º Círculo", desc: "Dispara arcos voltaicos que causam 3d6 de dano de Eletricidade e deixam vulnerável." },
+{ nome: "Coincidência Forçada", elem: "Energia", circulo: "1º Círculo", desc: "Altera probabilidades para conceder +2 em testes de perícia." },
+{ nome: "Cinerária", elem: "Medo", circulo: "1º Círculo", desc: "Cria névoa que fortalece rituais na área (+2 na DT e custo reduzido em -1 PE)." }
+];
+const catalogoArmas = [
+{ nome: "Faca", tipo: "Simples • Leve", dano: "1d4", crit: "19 / x2", desc: "Corte/Perfuração • Alcance Curto (Arremesso)" },
+{ nome: "Bastão", tipo: "Simples • 1 Mão", dano: "1d6 / 1d8", crit: "20 / x2", desc: "Impacto • Pode ser empunhado com duas mãos" },
+{ nome: "Revólver", tipo: "Simples • Leve", dano: "2d6", crit: "19 / x3", desc: "Balístico • Alcance Curto" },
+{ nome: "Pistola", tipo: "Simples • Leve", dano: "1d12", crit: "18 / x2", desc: "Balístico • Alcance Curto" },
+{ nome: "Katana", tipo: "Tática • 1 ou 2 Mãos", dano: "1d10", crit: "19 / x2", desc: "Corte • Agilidade pode ser usada se for veterano em Luta" },
+{ nome: "Acha", tipo: "Tática • 2 Mãos", dano: "1d12", crit: "20 / x3", desc: "Corte • Arma pesada de alto dano crítico" },
+{ nome: "Fuzil de Assalto", tipo: "Tática • 2 Mãos", dano: "2d10", crit: "19 / x3", desc: "Balístico • Alcance Médio • Rajada" },
+{ nome: "Rifle de Precisão", tipo: "Tática • 2 Mãos", dano: "2d10", crit: "19 / x3", desc: "Balístico • Alcance Longo • +5 margem com mira" },
+{ nome: "Espingarda Cano Duplo (SaH)", tipo: "Tática • 2 Mãos", dano: "4d6", crit: "20 / x3", desc: "Balístico • Alcance Curto • Disparo duplo disponível" },
+{ nome: "Proteção Leve", tipo: "Proteção", dano: "+5 Defesa", crit: "-", desc: "Categoria I • 2 Espaços • Não penaliza agilidade" },
+{ nome: "Proteção Pesada", tipo: "Proteção", dano: "+10 Defesa", crit: "-", desc: "Categoria II • 5 Espaços • Resistência a dano balístico/corte/impacto/perfuração 2" }
+];
+const pericias = [
+{ nome: "Acrobacia", attr: "attrAgi" }, { nome: "Atletismo", attr: "attrFor" },
+{ nome: "Ciências", attr: "attrInt" }, { nome: "Crime", attr: "attrAgi" },
+{ nome: "Diplomacia", attr: "attrPre" }, { nome: "Enganação", attr: "attrPre" },
+{ nome: "Fortitude", attr: "attrVig" }, { nome: "Furtividade", attr: "attrAgi" },
+{ nome: "Iniciativa", attr: "attrAgi" }, { nome: "Intimidação", attr: "attrPre" },
+{ nome: "Intuição", attr: "attrPre" }, { nome: "Investigação", attr: "attrInt" },
+{ nome: "Luta", attr: "attrFor" }, { nome: "Medicina", attr: "attrInt" },
+{ nome: "Ocultismo", attr: "attrInt" }, { nome: "Percepção", attr: "attrPre" },
+{ nome: "Pontaria", attr: "attrAgi" }, { nome: "Reflexos", attr: "attrAgi" },
+{ nome: "Tecnologia", attr: "attrInt" }, { nome: "Vontade", attr: "attrPre" }
+];
+let myPowers = [];
+let myRituals = [];
+let myWeapons = [];
+function openTab(tabId, btn) {
+document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.getElementById(tabId).classList.add('active');
+btn.classList.add('active');
+}
+function updateTrilhas() {
+const cls = document.getElementById('charClass').value;
+const select = document.getElementById('charTrilha');
+select.innerHTML = "";
+trilhasPorClasse[cls].forEach(t => {
+const opt = document.createElement('option');
+opt.value = t;
+opt.innerText = t;
+select.appendChild(opt);
+});
+}
+function calcAutoStats() {
+const cls = document.getElementById('charClass').value;
+const nex = parseInt(document.getElementById('charNex').value) || 5;
+const vig = parseInt(document.getElementById('attrVig').value) || 0;
+const pre = parseInt(document.getElementById('attrPre').value) || 0;
+const niveisExtras = Math.max(0, Math.floor((nex - 5) / 5));
+let pv = 0, san = 0, pe = 0;
+if (cls === "Combatente") {
+pv = (20 + vig) + niveisExtras * (4 + vig);
+san = 12 + niveisExtras * 3;
+pe = (2 + pre) + niveisExtras * (2 + pre);
+} else if (cls === "Especialista") {
+pv = (16 + vig) + niveisExtras * (3 + vig);
+san = 16 + niveisExtras * 4;
+pe = (3 + pre) + niveisExtras * (3 + pre);
+} else if (cls === "Ocultista") {
+pv = (12 + vig) + niveisExtras * (2 + vig);
+san = 20 + niveisExtras * 5;
+pe = (4 + pre) + niveisExtras * (4 + pre);
+} else {
+pv = 8 + vig; san = 8; pe = 2 + pre;
+}
+document.getElementById('pvMax').value = pv;
+document.getElementById('pvAtual').value = pv;
+document.getElementById('sanMax').value = san;
+document.getElementById('sanAtual').value = san;
+document.getElementById('peMax').value = pe;
+document.getElementById('peAtual').value = pe;
+updateBars();
+}
+function updateBars() {
+['pv', 'san', 'pe'].forEach(s => {
+const atual = parseFloat(document.getElementById(s + 'Atual').value) || 0;
+const max = parseFloat(document.getElementById(s + 'Max').value) || 1;
+const pct = Math.max(0, Math.min(100, (atual / max) * 100));
+document.getElementById(s + 'Bar').style.width = pct + '%';
+});
+}
+const skillsContainer = document.getElementById('skillsContainer');
+pericias.forEach((p, index) => {
+const div = document.createElement('div');
+div.className = 'skill-item';
+div.innerHTML = <span>${p.nome}</span> <div> <select id="treino_${index}" style="padding: 2px; font-size: 0.72rem; margin-right: 4px;"> <option value="0">+0</option> <option value="5">+5</option> <option value="10">+10</option> <option value="15">+15</option> </select> <button onclick="rollSkill('${p.nome}', '${p.attr}', ${index})">Rolar</button> </div>;
+skillsContainer.appendChild(div);
+});
+function rollSimple(sides) {
+const res = Math.floor(Math.random() * sides) + 1;
+document.getElementById('diceOutput').innerHTML = > Rolagem d${sides}: <strong style="color: #fff; margin-left: 8px; font-size: 1.1rem;">${res}</strong>;
+}
+function rollAttribute(label, attrId, bonus = 0, skillName = '') {
+const diceCount = parseInt(document.getElementById(attrId).value) || 0;
+let rolls = [];
+let finalResult = 0;
+if (diceCount <= 0) {
+const r1 = Math.floor(Math.random() * 20) + 1;
+const r2 = Math.floor(Math.random() * 20) + 1;
+rolls = [r1, r2];
+finalResult = Math.min(r1, r2) + bonus;
+} else {
+for (let i = 0; i < diceCount; i++) {
+rolls.push(Math.floor(Math.random() * 20) + 1);
+}
+finalResult = Math.max(...rolls) + bonus;
+}
+const title = skillName ? ${skillName} (${label}) : Teste de ${label};
+const bonusText = bonus > 0 ?  + ${bonus} : '';
+document.getElementById('diceOutput').innerHTML = > ${title}: [${rolls.join(', ')}]${bonusText} = <strong style="color: #e11d48; margin-left: 8px; font-size: 1.1rem;">${finalResult}</strong>;
+}
+function rollSkill(name, attrId, index) {
+const bonus = parseInt(document.getElementById(treino_${index}).value) || 0;
+rollAttribute(attrId.replace('attr', '').toUpperCase(), attrId, bonus, name);
+}
+function renderPowerCatalog() {
+const term = document.getElementById('searchPower').value.toLowerCase();
+const list = document.getElementById('powerCatalogList');
+list.innerHTML = "";
+catalogoPoderes.forEach((p, idx) => {
+if (p.nome.toLowerCase().includes(term) || p.tipo.toLowerCase().includes(term)) {
+list.innerHTML += `
+
+
+${p.tipo}
+${p.nome}
+${p.desc}
++ Adicionar
+`;
+}
+});
+}
+function addPower(idx) { myPowers.push(catalogoPoderes[idx]); renderMyPowers(); }
+function removePower(idx) { myPowers.splice(idx, 1); renderMyPowers(); }
+function renderMyPowers() {
+const list = document.getElementById('myPowersList');
+list.innerHTML = myPowers.length ? "" : "Nenhuma habilidade adicionada ainda.";
+myPowers.forEach((p, idx) => {
+list.innerHTML += `
+
+
+${p.tipo}
+${p.nome}
+${p.desc}
+Remover
+`;
+});
+}
+function getElementTag(elem) {
+const map = { "Sangue": "tag-sangue", "Morte": "tag-morte", "Conhecimento": "tag-conhecimento", "Energia": "tag-energia", "Medo": "tag-medo" };
+return map[elem] || "tag-neutral";
+}
+function renderRitualCatalog() {
+const filter = document.getElementById('filterElement').value;
+const list = document.getElementById('ritualCatalogList');
+list.innerHTML = "";
+catalogoRituais.forEach((r, idx) => {
+if (filter === "TODOS" || r.elem === filter) {
+list.innerHTML += `
+
+
+${r.elem} • ${r.circulo}
+${r.nome}
+${r.desc}
++ Aprender
+`;
+}
+});
+}
+function addRitual(idx) { myRituals.push(catalogoRituais[idx]); renderMyRituals(); }
+function removeRitual(idx) { myRituals.splice(idx, 1); renderMyRituals(); }
+function renderMyRituals() {
+const list = document.getElementById('myRitualsList');
+list.innerHTML = myRituals.length ? "" : "Nenhum ritual aprendido na ficha.";
+myRituals.forEach((r, idx) => {
+list.innerHTML += `
+
+
+${r.elem} • ${r.circulo}
+${r.nome}
+${r.desc}
+Remover
+`;
+});
+}
+function renderWeaponCatalog() {
+const term = document.getElementById('searchWeapon').value.toLowerCase();
+const list = document.getElementById('weaponCatalogList');
+list.innerHTML = "";
+catalogoArmas.forEach((w, idx) => {
+if (w.nome.toLowerCase().includes(term) || w.tipo.toLowerCase().includes(term)) {
+list.innerHTML += `
+
+
+${w.tipo} | Dano: ${w.dano} | Crítico: ${w.crit}
+${w.nome}
+${w.desc}
++ Equipar
+`;
+}
+});
+}
+function addWeapon(idx) { myWeapons.push(catalogoArmas[idx]); renderMyWeapons(); }
+function removeWeapon(idx) { myWeapons.splice(idx, 1); renderMyWeapons(); }
+function renderMyWeapons() {
+const list = document.getElementById('myWeaponsList');
+list.innerHTML = myWeapons.length ? "" : "Nenhuma arma equipada na ficha.";
+myWeapons.forEach((w, idx) => {
+list.innerHTML += `
+
+
+${w.tipo} | Dano: ${w.dano} | Crítico: ${w.crit}
+${w.nome}
+${w.desc}
+Remover
+`;
+});
+}
+function saveSheet() {
+const data = {
+charName: document.getElementById('charName').value,
+charOrigin: document.getElementById('charOrigin').value,
+charClass: document.getElementById('charClass').value,
+charTrilha: document.getElementById('charTrilha').value,
+charNex: document.getElementById('charNex').value,
+pvAtual: document.getElementById('pvAtual').value,
+pvMax: document.getElementById('pvMax').value,
+sanAtual: document.getElementById('sanAtual').value,
+sanMax: document.getElementById('sanMax').value,
+peAtual: document.getElementById('peAtual').value,
+peMax: document.getElementById('peMax').value,
+attrAgi: document.getElementById('attrAgi').value,
+attrFor: document.getElementById('attrFor').value,
+attrInt: document.getElementById('attrInt').value,
+attrPre: document.getElementById('attrPre').value,
+attrVig: document.getElementById('attrVig').value,
+myPowers, myRituals, myWeapons
+};
+localStorage.setItem('cris_completo_v2', JSON.stringify(data));
+alert('Ficha completa salva no navegador!');
+}
+window.onload = function() {
+updateTrilhas();
+renderPowerCatalog();
+renderRitualCatalog();
+renderWeaponCatalog();
+const saved = localStorage.getItem('cris_completo_v2');
+if (saved) {
+const data = JSON.parse(saved);
+['charName', 'charOrigin', 'charClass', 'charNex', 'pvAtual', 'pvMax', 'sanAtual', 'sanMax', 'peAtual', 'peMax', 'attrAgi', 'attrFor', 'attrInt', 'attrPre', 'attrVig'].forEach(k => {
+if (document.getElementById(k) && data[k] !== undefined) document.getElementById(k).value = data[k];
+});
+updateTrilhas();
+if (data.charTrilha) document.getElementById('charTrilha').value = data.charTrilha;
+myPowers = data.myPowers || [];
+myRituals = data.myRituals || [];
+myWeapons = data.myWeapons || [];
+updateBars();
+}
+renderMyPowers();
+renderMyRituals();
+renderMyWeapons();
+};
+asd
