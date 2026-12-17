@@ -1,451 +1,310 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C.R.I.S. | Criação de Agente</title>
-    <style>
-        :root {
-            --bg-main: #121214;
-            --bg-card: #1c1c1f;
-            --bg-input: #232327;
-            --border: #2e2e34;
-            --purple: #9333ea;
-            --purple-hover: #7e22ce;
-            --text-main: #f4f4f5;
-            --text-muted: #a1a1aa;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-        body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; }
-
-        .wizard-nav { max-width: 950px; margin: 30px auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .step-label { font-weight: 700; font-size: 0.95rem; color: var(--text-muted); cursor: pointer; white-space: nowrap; transition: 0.2s; }
-        .step-label.active { color: #a855f7; }
-        .step-line { flex: 1; height: 2px; background-color: var(--border); }
-        .step-line.active { background-color: #a855f7; }
-
-        .container { max-width: 1050px; margin: 0 auto 50px auto; padding: 0 20px; }
-        .step-section { display: none; }
-        .step-section.active { display: block; }
-
-        .btn-purple { background-color: var(--purple); color: #fff; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
-        .btn-purple:hover { background-color: var(--purple-hover); }
-
-        .attr-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 30px; }
-        @media (max-width: 800px) { .attr-layout { grid-template-columns: 1fr; } }
-        .attr-rules p { font-size: 1.05rem; line-height: 1.6; color: #e4e4e7; margin-bottom: 20px; }
-        .points-counter { background: var(--bg-card); border: 1px solid var(--border); padding: 15px 20px; border-radius: 8px; display: inline-block; font-size: 1.1rem; font-weight: bold; }
-        .points-counter span { color: #a855f7; font-size: 1.4rem; }
-
-        .pentagram-box { position: relative; width: 340px; height: 340px; margin: 0 auto; border: 2px dashed #3f3f46; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .pentagram-center { width: 130px; height: 130px; border-radius: 50%; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; letter-spacing: 2px; font-size: 0.95rem; background: var(--bg-main); z-index: 2; }
-        .attr-node { position: absolute; width: 84px; height: 84px; background: #09090b; border: 2px solid #fff; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; }
-        .attr-node .val-row { display: flex; align-items: center; gap: 6px; }
-        .attr-node button { background: transparent; border: none; color: #a855f7; font-weight: bold; font-size: 1.1rem; cursor: pointer; padding: 0 3px; }
-        .attr-node .num { font-size: 1.35rem; font-weight: 800; color: #fff; }
-        .attr-node .name { font-size: 0.55rem; color: var(--text-muted); text-transform: uppercase; }
-        .attr-node .sigla { font-size: 0.85rem; font-weight: 800; color: #fff; }
-        .pos-agi { top: -25px; left: 50%; transform: translateX(-50%); }
-        .pos-for { top: 85px; left: -20px; }
-        .pos-int { top: 85px; right: -20px; }
-        .pos-pre { bottom: 10px; left: 25px; }
-        .pos-vig { bottom: 10px; right: 25px; }
-
-        .origin-intro, .class-intro { color: #d4d4d8; font-size: 0.92rem; line-height: 1.6; margin-bottom: 20px; }
-        .origin-list { display: flex; flex-direction: column; gap: 10px; }
-        .origin-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-        .origin-header { padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-        .origin-title { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1rem; }
-        .origin-title span { color: #a855f7; font-size: 0.85rem; }
-        .origin-body { display: none; padding: 12px 20px 16px 42px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; border-top: 1px solid #27272a; }
-        .origin-card.open .origin-body { display: block; }
-
-        .mundano-bar { margin-bottom: 25px; font-size: 0.92rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        @media (max-width: 850px) { .class-grid { grid-template-columns: 1fr; } }
-        .class-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
-        .class-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: #fff; }
-        .class-card p { font-size: 0.88rem; color: #d4d4d8; line-height: 1.55; margin-bottom: 12px; }
-        .class-card .btn-purple { width: 100%; margin-top: 15px; padding: 10px; }
-
-        .final-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 25px; flex-wrap: wrap; }
-        .final-header p { max-width: 750px; font-size: 0.92rem; color: #d4d4d8; line-height: 1.5; }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 550px; margin-bottom: 20px; }
-        @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
-        .field-group { margin-bottom: 18px; }
-        .field-group label { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; color: #fff; }
-        input[type="text"], textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; color: #fff; font-size: 0.92rem; }
-        textarea { height: 95px; resize: vertical; }
-
-        .sheet-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
-        .sheet-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
-        @media (max-width: 700px) { .stats-row { grid-template-columns: 1fr; } }
-        .stat-box { background: #121214; padding: 12px; border-radius: 6px; border: 1px solid var(--border); }
-        .stat-box input { width: 55px; background: #1c1c1f; border: 1px solid var(--border); color: #fff; text-align: center; padding: 4px; border-radius: 4px; font-weight: bold; }
-        .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 15px; }
-        .skill-chip { background: #121214; border: 1px solid var(--border); padding: 8px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
-        .skill-chip.trained { border-color: #a855f7; }
-        .dice-bar { background: #09090b; border-left: 4px solid #a855f7; padding: 12px 16px; margin-bottom: 20px; font-family: monospace; font-size: 1rem; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.R.I.S. | Criação de Agente</title>
+<style>
+:root{--bg:#121214;--card:#1c1c1f;--inp:#232327;--brd:#2e2e34;--pur:#9333ea;--pur-h:#7e22ce;--txt:#f4f4f5;--mut:#a1a1aa}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+.wizard-nav{max-width:950px;margin:30px auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step-label{font-weight:700;font-size:.95rem;color:var(--mut);cursor:pointer;white-space:nowrap}
+.step-label.active{color:#a855f7}
+.step-line{flex:1;height:2px;background:var(--brd)}
+.step-line.active{background:#a855f7}
+.container{max-width:1050px;margin:0 auto 50px;padding:0 20px}
+.step-section{display:none}
+.step-section.active{display:block}
+.btn-purple{background:var(--pur);color:#fff;border:none;padding:8px 18px;border-radius:4px;font-weight:700;font-size:.85rem;cursor:pointer}
+.btn-purple:hover{background:var(--pur-h)}
+.attr-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:30px}
+@media(max-width:800px){.attr-layout{grid-template-columns:1fr}}
+.attr-rules p{font-size:1.05rem;line-height:1.6;color:#e4e4e7;margin-bottom:20px}
+.points-counter{background:var(--card);border:1px solid var(--brd);padding:15px 20px;border-radius:8px;display:inline-block;font-size:1.1rem;font-weight:700}
+.points-counter span{color:#a855f7;font-size:1.4rem}
+.pentagram-box{position:relative;width:330px;height:330px;margin:0 auto;border:2px dashed #3f3f46;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pentagram-center{width:125px;height:125px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:2px;font-size:.95rem;background:var(--bg);z-index:2}
+.attr-node{position:absolute;width:84px;height:84px;background:#09090b;border:2px solid #fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+.attr-node .val-row{display:flex;align-items:center;gap:6px}
+.attr-node button{background:transparent;border:none;color:#a855f7;font-weight:700;font-size:1.1rem;cursor:pointer;padding:0 3px}
+.attr-node .num{font-size:1.35rem;font-weight:800;color:#fff}
+.attr-node .name{font-size:.55rem;color:var(--mut);text-transform:uppercase}
+.attr-node .sigla{font-size:.85rem;font-weight:800;color:#fff}
+.pos-agi{top:-25px;left:50%;transform:translateX(-50%)}
+.pos-for{top:85px;left:-20px}
+.pos-int{top:85px;right:-20px}
+.pos-pre{bottom:10px;left:25px}
+.pos-vig{bottom:10px;right:25px}
+.intro-txt{color:#d4d4d8;font-size:.92rem;line-height:1.6;margin-bottom:20px}
+.intro-txt p{margin-bottom:10px}
+.origin-list{display:flex;flex-direction:column;gap:10px}
+.origin-card{background:var(--card);border:1px solid var(--brd);border-radius:6px;overflow:hidden}
+.origin-header{padding:14px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.origin-title{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1rem}
+.origin-title span{color:#a855f7;font-size:.85rem}
+.origin-body{display:none;padding:12px 20px 16px 42px;font-size:.88rem;color:var(--mut);line-height:1.5;border-top:1px solid #27272a}
+.origin-card.open .origin-body{display:block}
+.mundano-bar{margin-bottom:25px;font-size:.92rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.class-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:850px){.class-grid{grid-template-columns:1fr}}
+.class-card{background:var(--card);border:1px solid var(--brd);border-radius:6px;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.class-card h3{font-size:1.5rem;margin-bottom:15px;color:#fff}
+.class-card p{font-size:.88rem;color:#d4d4d8;line-height:1.55;margin-bottom:12px}
+.class-card .btn-purple{width:100%;margin-top:15px;padding:10px}
+.final-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:25px;flex-wrap:wrap}
+.final-header p{max-width:750px;font-size:.92rem;color:#d4d4d8;line-height:1.5}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:550px;margin-bottom:20px}
+@media(max-width:600px){.row-2{grid-template-columns:1fr}}
+.field-group{margin-bottom:18px}
+.field-group label{display:block;font-weight:700;font-size:.95rem;margin-bottom:8px;color:#fff}
+input[type="text"],textarea{width:100%;background:var(--inp);border:1px solid var(--brd);border-radius:4px;padding:10px 12px;color:#fff;font-size:.92rem}
+textarea{height:90px;resize:vertical}
+.sheet-panel{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:24px}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--brd);padding-bottom:15px;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}
+@media(max-width:700px){.stats-row{grid-template-columns:1fr}}
+.stat-box{background:#121214;padding:12px;border-radius:6px;border:1px solid var(--brd)}
+.stat-box input{width:55px;background:#1c1c1f;border:1px solid var(--brd);color:#fff;text-align:center;padding:4px;border-radius:4px;font-weight:700}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:15px}
+.skill-chip{background:#121214;border:1px solid var(--brd);padding:8px 12px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem}
+.skill-chip.trained{border-color:#a855f7}
+.dice-bar{background:#09090b;border-left:4px solid #a855f7;padding:12px 16px;margin-bottom:20px;font-family:monospace;font-size:1rem}
+</style>
 </head>
 <body>
 
-    <nav class="wizard-nav" id="wizardNav">
-        <div class="step-label active" id="nav-1" onclick="goStep(1)">Atributos</div>
-        <div class="step-line" id="line-1"></div>
-        <div class="step-label" id="nav-2" onclick="goStep(2)">Origem</div>
-        <div class="step-line" id="line-2"></div>
-        <div class="step-label" id="nav-3" onclick="goStep(3)">Classe</div>
-        <div class="step-line" id="line-3"></div>
-        <div class="step-label" id="nav-4" onclick="goStep(4)">Toques Finais</div>
-    </nav>
+<nav class="wizard-nav" id="wizardNav">
+  <div class="step-label active" id="nav-1" onclick="goStep(1)">Atributos</div>
+  <div class="step-line" id="line-1"></div>
+  <div class="step-label" id="nav-2" onclick="goStep(2)">Origem</div>
+  <div class="step-line" id="line-2"></div>
+  <div class="step-label" id="nav-3" onclick="goStep(3)">Classe</div>
+  <div class="step-line" id="line-3"></div>
+  <div class="step-label" id="nav-4" onclick="goStep(4)">Toques Finais</div>
+</nav>
 
-    <div class="container">
-        <section class="step-section active" id="step-1">
-            <div class="attr-layout">
-                <div class="attr-rules">
-                    <p>Quando você cria um personagem, todos os seus atributos começam em <strong>1</strong> e você recebe <strong>4 pontos</strong> para distribuir entre eles como quiser. Você também pode reduzir um atributo para <strong>0</strong> para receber 1 ponto adicional. O valor máximo inicial que você pode ter em cada atributo é <strong>3</strong>.</p>
-                    <div class="points-counter">Pontos restantes: <span id="pointsLeft">4</span></div><br><br>
-                    <button class="btn-purple" style="padding: 12px 24px; font-size: 0.95rem;" onclick="goStep(2)">Avançar para Origem</button>
-                </div>
+<div class="container">
+  <!-- ETAPA 1: ATRIBUTOS -->
+  <section class="step-section active" id="step-1">
+    <div class="attr-layout">
+      <div class="attr-rules">
+        <p>Quando você cria um personagem, todos os seus atributos começam em <strong>1</strong> e você recebe <strong>4 pontos</strong> para distribuir entre eles como quiser. Você também pode reduzir um atributo para <strong>0</strong> para receber 1 ponto adicional. O valor máximo inicial que você pode ter em cada atributo é <strong>3</strong>.</p>
+        <div class="points-counter">Pontos restantes: <span id="pointsLeft">4</span></div><br><br>
+        <button class="btn-purple" style="padding:12px 24px;font-size:.95rem" onclick="goStep(2)">Avançar para Origem</button>
+      </div>
+      <div class="pentagram-box">
+        <div class="pentagram-center">ATRIBUTOS</div>
+        <div class="attr-node pos-agi"><div class="val-row"><button onclick="changeAttr('AGI',-1)">-</button><span class="num" id="val-AGI">1</span><button onclick="changeAttr('AGI',1)">+</button></div><span class="name">Agilidade</span><span class="sigla">AGI</span></div>
+        <div class="attr-node pos-for"><div class="val-row"><button onclick="changeAttr('FOR',-1)">-</button><span class="num" id="val-FOR">1</span><button onclick="changeAttr('FOR',1)">+</button></div><span class="name">Força</span><span class="sigla">FOR</span></div>
+        <div class="attr-node pos-int"><div class="val-row"><button onclick="changeAttr('INT',-1)">-</button><span class="num" id="val-INT">1</span><button onclick="changeAttr('INT',1)">+</button></div><span class="name">Intelecto</span><span class="sigla">INT</span></div>
+        <div class="attr-node pos-pre"><div class="val-row"><button onclick="changeAttr('PRE',-1)">-</button><span class="num" id="val-PRE">1</span><button onclick="changeAttr('PRE',1)">+</button></div><span class="name">Presença</span><span class="sigla">PRE</span></div>
+        <div class="attr-node pos-vig"><div class="val-row"><button onclick="changeAttr('VIG',-1)">-</button><span class="num" id="val-VIG">1</span><button onclick="changeAttr('VIG',1)">+</button></div><span class="name">Vigor</span><span class="sigla">VIG</span></div>
+      </div>
+    </div>
+  </section>
 
-                <div class="pentagram-box">
-                    <div class="pentagram-center">ATRIBUTOS</div>
-                    <div class="attr-node pos-agi">
-                        <div class="val-row"><button onclick="changeAttr('AGI', -1)">-</button><span class="num" id="val-AGI">1</span><button onclick="changeAttr('AGI', 1)">+</button></div>
-                        <span class="name">Agilidade</span><span class="sigla">AGI</span>
-                    </div>
-                    <div class="attr-node pos-for">
-                        <div class="val-row"><button onclick="changeAttr('FOR', -1)">-</button><span class="num" id="val-FOR">1</span><button onclick="changeAttr('FOR', 1)">+</button></div>
-                        <span class="name">Força</span><span class="sigla">FOR</span>
-                    </div>
-                    <div class="attr-node pos-int">
-                        <div class="val-row"><button onclick="changeAttr('INT', -1)">-</button><span class="num" id="val-INT">1</span><button onclick="changeAttr('INT', 1)">+</button></div>
-                        <span class="name">Intelecto</span><span class="sigla">INT</span>
--1+
-PresençaPRE
+  <!-- ETAPA 2: ORIGEM -->
+  <section class="step-section" id="step-2">
+    <div class="intro-txt">
+      <p>O que seu personagem fazia antes de se envolver com o paranormal e ingressar na Ordem da Realidade? A origem representa como a vida pregressa influencia sua carreira de investigador. Escolha uma origem que se encaixe com o conceito de seu personagem ou escolha uma aleatoriamente.</p>
+      <p><strong>Ao escolher uma origem, você recebe duas perícias treinadas e um poder da origem.</strong></p>
+      <p>Cada origem apresentada a seguir é intencionalmente vaga, apenas uma ideia por onde começar. Você pode usá-la como está, para jogar rapidamente, ou colorir com quantos detalhes quiser, conforme o conceito de seu agente.</p>
+      <p><strong>Perícias concedidas serão adicionadas automaticamente. Perícias opcionais podem ser adicionadas ao agente após sua criação.</strong></p>
+    </div>
+    <div class="origin-list" id="originList"></div>
+  </section>
+
+  <!-- ETAPA 3: CLASSE -->
+  <section class="step-section" id="step-3">
+    <div class="intro-txt">
+      <p>Sua classe indica o treinamento que você recebeu na Ordem para enfrentar os perigos do Outro Lado.</p>
+      <p>Em termos de jogo, é a sua característica mais importante, pois define o que você faz e qual é o seu papel no grupo de investigadores.</p>
+Perícias concedidas serão adicionadas automaticamente. Perícias opcionais podem ser adicionadas ao agente após sua criação.
+Como uma alternativa, você pode não escolher uma classe e começar como uma pessoa comum. Começar como
+Mundano
 
 
--1+
-VigorVIG
+
+
+Combatente
+Treinado para lutar com todo tipo de armas, e com a força e a coragem para encarar os perigos de frente. É o tipo de agente que prefere abordagens mais diretas e costuma atirar primeiro e perguntar depois.
+Do mercenário especialista em armas de fogo até o perito em espadas, combatentes apresentam uma gama enorme de habilidades e técnicas especiais que aprimoram sua eficiência no campo de batalha, tornando-os membros essenciais em qualquer missão de extermínio.
+Além de treinar seu corpo, o combatente também é perito em liderar seus aliados em batalha e cuidar de seu equipamento de combate, sempre preparado para assumir a linha de frente quando a coisa fica feia.
+Escolher
 
 
 
----
+Especialista
+Um agente que confia mais em esperteza do que em força bruta. Um especialista se vale de conhecimento técnico, raciocínio rápido ou mesmo lábia para resolver mistérios e enfrentar o paranormal.
+Cientistas, inventores, pesquisadores e técnicos de vários tipos são exemplos de especialistas, que são tão variados quanto as áreas do conhecimento e da tecnologia. Alguns ainda preferem estudar engenharia social e se tornam excelentes espiões infiltrados, ou mesmo estudam técnicas especiais de combate como artes marciais e tiro à distância, aliando conhecimento técnico e habilidade.
+O que une todos os especialistas é sua incrível capacidade de aprender e improvisar.
+Escolher
 
-### Parte 2 de 3 (Etapas 2, 3, 4 e Ficha Pronta)
-Cole este bloco **imediatamente abaixo** da Parte 1:
 
-```html
-        <section class="step-section" id="step-2">
-            <div class="origin-intro">
-                <p>O que seu personagem fazia antes de se envolver com o paranormal e ingressar na Ordem da Realidade? A origem representa como a vida pregressa influencia sua carreira de investigador. Escolha uma origem que se encaixe com o conceito de seu personagem ou escolha uma aleatoriamente.</p>
-                <p><strong>Ao escolher uma origem, você recebe duas perícias treinadas e um poder da origem.</strong></p>
-                <p>Cada origem apresentada a seguir é intencionalmente vaga, apenas uma ideia por onde começar. Você pode usá-la como está, para jogar rapidamente, ou colorir com quantos detalhes quiser, conforme o conceito de seu agente.</p>
-                <p><strong>Perícias concedidas serão adicionadas automaticamente. Perícias opcionais podem ser adicionadas ao agente após sua criação.</strong></p>
-            </div>
-            <div class="origin-list" id="originList"></div>
-        </section>
 
-        <section class="step-section" id="step-3">
-            <div class="class-intro">
-                <p>Sua classe indica o treinamento que você recebeu na Ordem para enfrentar os perigos do Outro Lado.</p>
-                <p>Em termos de jogo, é a sua característica mais importante, pois define o que você faz e qual é o seu papel no grupo de investigadores.</p>
-                <p><strong>Perícias concedidas serão adicionadas automaticamente. Perícias opcionais podem ser adicionadas ao agente após sua criação.</strong></p>
-            </div>
+Ocultista
+O Outro Lado é misterioso, perigoso e, de certa forma, cativante. Muitos estudiosos das entidades se perdem em seus reinos obscuros em busca de poder, mas existem aqueles que visam compreender e dominar os mistérios paranormais para usá-los para combater o próprio Outro Lado. Esse tipo de agente não é apenas um conhecedor do oculto, como também possui talento para se conectar com elementos paranormais.
+Ao contrário da crendice popular, ocultistas não são intrinsecamente malignos. Seria como dizer que o cientista que inventou a pólvora é culpado pelo assassino que disparou o revólver. Para a Ordem, o Paranormal é uma força que pode ser usada para os mais diversos propósitos, de acordo com a intenção de seu usuário.
+Escolher
 
-            <div class="mundano-bar">
-                <span>Como uma alternativa, você pode não escolher uma classe e começar como uma pessoa comum. Começar como</span>
-                <button class="btn-purple" onclick="selectClass('Mundano')">Mundano</button>
-            </div>
+Até aqui, você definiu as características mecânicas de sua ficha — mas um bom personagem é mais do que apenas números. Agora, vamos trabalhar na descrição de seu agente, definindo aspectos como nome, gênero e idade. Esses aspectos não possuem efeito em regras, mas deixam o jogo mais envolvente e divertido.
+Finalizar
 
-            <div class="class-grid">
-                <div class="class-card">
-                    <div>
-                        <h3>Combatente</h3>
-                        <p>Treinado para lutar com todo tipo de armas, e com a força e a coragem para encarar os perigos de frente. É o tipo de agente que prefere abordagens mais diretas e costuma atirar primeiro e perguntar depois.</p>
-                        <p>Do mercenário especialista em armas de fogo até o perito em espadas, combatentes apresentam uma gama enorme de habilidades e técnicas especiais que aprimoram sua eficiência no campo de batalha, tornando-os membros essenciais em qualquer missão de extermínio.</p>
-                        <p>Além de treinar seu corpo, o combatente também é perito em liderar seus aliados em batalha e cuidar de seu equipamento de combate, sempre preparado para assumir a linha de frente quando a coisa fica feia.</p>
-                    </div>
-                    <button class="btn-purple" onclick="selectClass('Combatente')">Escolher</button>
-                </div>
 
-                <div class="class-card">
-                    <div>
-                        <h3>Especialista</h3>
-                        <p>Um agente que confia mais em esperteza do que em força bruta. Um especialista se vale de conhecimento técnico, raciocínio rápido ou mesmo lábia para resolver mistérios e enfrentar o paranormal.</p>
-                        <p>Cientistas, inventores, pesquisadores e técnicos de vários tipos são exemplos de especialistas, que são tão variados quanto as áreas do conhecimento e da tecnologia. Alguns ainda preferem estudar engenharia social e se tornam excelentes espiões infiltrados, ou mesmo estudam técnicas especiais de combate como artes marciais e tiro à distância, aliando conhecimento técnico e habilidade.</p>
-                        <p>O que une todos os especialistas é sua incrível capacidade de aprender e improvisar.</p>
-                    </div>
-                    <button class="btn-purple" onclick="selectClass('Especialista')">Escolher</button>
-                </div>
+Personagem
+Jogador
 
-                <div class="class-card">
-                    <div>
-                        <h3>Ocultista</h3>
-                        <p>O Outro Lado é misterioso, perigoso e, de certa forma, cativante. Muitos estudiosos das entidades se perdem em seus reinos obscuros em busca de poder, mas existem aqueles que visam compreender e dominar os mistérios paranormais para usá-los para combater o próprio Outro Lado. Esse tipo de agente não é apenas um conhecedor do oculto, como também possui talento para se conectar com elementos paranormais.</p>
-                        <p>Ao contrário da crendice popular, ocultistas não são intrinsecamente malignos. Seria como dizer que o cientista que inventou a pólvora é culpado pelo assassino que disparou o revólver. Para a Ordem, o Paranormal é uma força que pode ser usada para os mais diversos propósitos, de acordo com a intenção de seu usuário.</p>
-                    </div>
-                    <button class="btn-purple" onclick="selectClass('Ocultista')">Escolher</button>
-                </div>
-            </div>
-        </section>
+Aparência
+Personalidade
+Histórico
+Objetivo
+Agente da Ordem
+Criar Novo Agente
 
-        <section class="step-section" id="step-4">
-            <div class="final-header">
-                <p>Até aqui, você definiu as características mecânicas de sua ficha — mas um bom personagem é mais do que apenas números. Agora, vamos trabalhar na descrição de seu agente, definindo aspectos como nome, gênero e idade. Esses aspectos não possuem efeito em regras, mas deixam o jogo mais envolvente e divertido.</p>
-                <button class="btn-purple" style="padding: 10px 24px;" onclick="finishCharacter()">Finalizar</button>
-            </div>
 
-            <div class="row-2">
-                <div class="field-group">
-                    <label>Personagem</label>
-                    <input type="text" id="inputCharName" placeholder="Nome do personagem">
-                </div>
-                <div class="field-group">
-                    <label>Jogador</label>
-                    <input type="text" id="inputPlayerName" placeholder="Nome do jogador">
-                </div>
-            </div>
+PONTOS DE VIDA (PV) / 
+SANIDADE (SAN) / 
+PONTOS DE ESFORÇO (PE) / 
 
-            <div class="field-group">
-                <label>Aparência</label>
-                <textarea id="inputAppearance" placeholder="Nome, gênero, idade, descrição física..."></textarea>
-            </div>
-            <div class="field-group">
-                <label>Personalidade</label>
-                <textarea id="inputPersonality" placeholder="Traços marcantes, opiniões, ideais..."></textarea>
-            </div>
-            <div class="field-group">
-                <label>Histórico</label>
-                <textarea id="inputHistory" placeholder="Infância, relação com a família, contato com o Paranormal, eventos bons e ruins..."></textarea>
-            </div>
-            <div class="field-group">
-                <label>Objetivo</label>
-                <textarea id="inputGoal" placeholder="Por que ele faz parte da Ordem? Porque luta contra o Outro Lado?"></textarea>
-            </div>
-        </section>
+Clique em qualquer perícia abaixo para rolar os dados automaticamente...
+PERÍCIAS DO AGENTE (Roxo = Treinada +5)
 
-        <section class="step-section" id="step-sheet">
-            <div class="sheet-panel">
-                <div class="sheet-top">
-                    <div>
-                        <h2 id="sheetTitle" style="font-size: 1.6rem;">Agente da Ordem</h2>
-                        <p id="sheetSubtitle" style="color: #a855f7; font-size: 0.9rem; margin-top: 4px;"></p>
-                    </div>
-                    <button class="btn-purple" onclick="resetWizard()">Criar Novo Agente</button>
-                </div>
 
-                <div class="stats-row">
-                    <div class="stat-box">
-                        <strong style="color: #f43f5e; display:block; margin-bottom:6px;">PONTOS DE VIDA (PV)</strong>
-                        <input type="number" id="sheetPvCur"> / <input type="number" id="sheetPvMax">
-                    </div>
-                    <div class="stat-box">
-                        <strong style="color: #a855f7; display:block; margin-bottom:6px;">SANIDADE (SAN)</strong>
-                        <input type="number" id="sheetSanCur"> / <input type="number" id="sheetSanMax">
-                    </div>
-                    <div class="stat-box">
-                        <strong style="color: #3b82f6; display:block; margin-bottom:6px;">PONTOS DE ESFORÇO (PE)</strong>
-                        <input type="number" id="sheetPeCur"> / <input type="number" id="sheetPeMax">
-                    </div>
-                </div>
+PODER DE ORIGEM & ANOTAÇÕES
+const origens = [
+{nome:"Acadêmico",pericias:["Ciências","Investigação"],poder:"Saber é Poder: Gasta 2 PE para +5 em testes de Intelecto."},
+{nome:"Agente de Saúde",pericias:["Intuição","Medicina"],poder:"Técnica Medicinal: Soma Intelecto nos PV curados."},
+{nome:"Amnésico",pericias:[],poder:"Vislumbres do Passado: Duas perícias escolhidas pelo mestre."},
+{nome:"Artista",pericias:["Artes","Enganação"],poder:"Magnum Opus: +5 em Presença contra quem conhece sua obra."},
+{nome:"Atleta",pericias:["Acrobacia","Atletismo"],poder:"110%: Gasta 2 PE para +5 em testes de Força ou Agilidade."},
+{nome:"Chef",pericias:["Fortitude","Profissão"],poder:"Ingrediente Secreto: Prepara refeições que dão bônus ao grupo."},
+{nome:"Cientista Forense",pericias:["Ciências","Investigação"],poder:"Investigação Científica: Gasta 2 PE para encontrar pistas extras."},
+{nome:"Criminoso",pericias:["Crime","Furtividade"],poder:"O Crime Compensa: Guarda um item sem contar no limite de categoria."},
+{nome:"Cultista Arrependido",pericias:["Ocultismo","Religião"],poder:"Traços do Outro Lado: Começa com 1 poder paranormal, mas com metade da SAN."},
+{nome:"Desgarrado",pericias:["Fortitude","Sobrevivência"],poder:"Calejado: +1 PV por 5% de NEX."},
+{nome:"Dublê",pericias:["Pilotagem","Reflexos"],poder:"Destemido: Gasta 2 PE para +5 em testes contra perigos físicos."},
+{nome:"Engenheiro",pericias:["Profissão","Tecnologia"],poder:"Ferramentas Favoritas: Reduz a categoria de um item escolhido em I."},
+{nome:"Escritor",pericias:["Artes","Atualidades"],poder:"Bagagem de Leitura: Gasta 2 PE para treinar uma perícia na cena."},
+{nome:"Executivo",pericias:["Diplomacia","Profissão"],poder:"Processo Otimizado: Gasta 2 PE para +5 em testes prolongados."},
+{nome:"Gaudério Abutre",pericias:["Luta","Pilotagem"],poder:"Fraternidade Abutre: +5 em testes de ajuda ou flanqueio."},
+{nome:"Ginasta",pericias:["Acrobacia","Reflexos"],poder:"Mobilidade Acrobática: +2 na Defesa e +3m de deslocamento."},
+{nome:"Investigador",pericias:["Investigação","Percepção"],poder:"Faro para Pistas: Gasta 1 PE para +5 em Investigação ou Percepção."},
+{nome:"Jornalista",pericias:["Atualidades","Investigação"],poder:"Fontes Confiáveis: Gasta 2 PE para obter informações sobre um caso."},
+{nome:"Lutador",pericias:["Luta","Reflexos"],poder:"Mão Pesada: +2 em rolagens de dano corpo a corpo."},
+{nome:"Magnata",pericias:["Diplomacia","Pilotagem"],poder:"Patrocinador da Ordem: Limite de crédito sempre um nível acima."},
+{nome:"Mercenário",pericias:["Iniciativa","Intimidação"],poder:"Posição de Combate: Gasta 2 PE no 1º turno para ação de movimento extra."},
+{nome:"Militar",pericias:["Pontaria","Tática"],poder:"Para Bellum: +2 em rolagens de dano com armas de fogo."},
+{nome:"Operário",pericias:["Fortitude","Profissão"],poder:"Ferramenta de Trabalho: +1 em ataque, dano e margem com uma ferramenta."},
+{nome:"Policial",pericias:["Percepção","Pontaria"],poder:"Patrulha: +2 na Defesa."},
+{nome:"Professor",pericias:["Ciências","Intuição"],poder:"Aula de Campo: Gasta 2 PE para dar +1 em um atributo para um aliado."},
+{nome:"Religioso",pericias:["Religião","Vontade"],poder:"Acalentar: +5 em Religião para acalmar e recupera mais SAN."},
+{nome:"Revoltado",pericias:["Furtividade","Vontade"],poder:"Antes Só: +2 em testes de resistência quando está sem aliados próximos."},
+{nome:"Servidor Público",pericias:["Intuição","Vontade"],poder:"Espírito Cívico: Gasta 1 PE para aumentar o bônus ao prestar ajuda."},
+{nome:"Teórico da Conspiração",pericias:["Investigação","Ocultismo"],poder:"Eu Já Sabia: Resistência a dano mental igual ao Intelecto."},
+{nome:"T.I.",pericias:["Investigação","Tecnologia"],poder:"Motor de Busca: Usa Tecnologia no lugar de outras perícias com internet."},
+{nome:"Trabalhador Rural",pericias:["Adestramento","Sobrevivência"],poder:"Desbravador: Não sofre penalidade em terreno difícil."},
+{nome:"Trambiqueiro",pericias:["Crime","Enganação"],poder:"Impostor: Gasta 2 PE para substituir um teste de perícia por Enganação."},
+{nome:"Universitário",pericias:["Atualidades","Investigação"],poder:"Dedicação: +1 PE adicional e limite de PE por turno aumenta em +1."},
+{nome:"Vítima",pericias:["Reflexos","Vontade"],poder:"Cicatrizes Psicológicas: +1 SAN por 5% de NEX."}
+];
+const todasPericias = [
+{nome:"Acrobacia",attr:"AGI"},{nome:"Adestramento",attr:"PRE"},{nome:"Artes",attr:"PRE"},{nome:"Atletismo",attr:"FOR"},
+{nome:"Atualidades",attr:"INT"},{nome:"Ciências",attr:"INT"},{nome:"Crime",attr:"AGI"},{nome:"Diplomacia",attr:"PRE"},
+{nome:"Enganação",attr:"PRE"},{nome:"Fortitude",attr:"VIG"},{nome:"Furtividade",attr:"AGI"},{nome:"Iniciativa",attr:"AGI"},
+{nome:"Intimidação",attr:"PRE"},{nome:"Intuição",attr:"PRE"},{nome:"Investigação",attr:"INT"},{nome:"Luta",attr:"FOR"},
+{nome:"Medicina",attr:"INT"},{nome:"Ocultismo",attr:"INT"},{nome:"Percepção",attr:"PRE"},{nome:"Pilotagem",attr:"AGI"},
+{nome:"Pontaria",attr:"AGI"},{nome:"Profissão",attr:"INT"},{nome:"Reflexos",attr:"AGI"},{nome:"Religião",attr:"PRE"},
+{nome:"Sobrevivência",attr:"INT"},{nome:"Tática",attr:"INT"},{nome:"Tecnologia",attr:"INT"},{nome:"Vontade",attr:"PRE"}
+];
+let state = {attrs:{AGI:1,FOR:1,INT:1,PRE:1,VIG:1},points:4,origin:null,charClass:null};
+const originListEl = document.getElementById('originList');
+origens.forEach((o, i) => {
+const card = document.createElement('div');
+card.className = 'origin-card';
+card.id = 'orig-card-' + i;
+const pTxt = o.pericias.length ? o.pericias.join(' e ') : 'Escolha do Mestre';
+card.innerHTML = <div class="origin-header" onclick="toggleOrigin(${i})"><div class="origin-title"><span>&#9660;</span> ${o.nome}</div><button class="btn-purple" onclick="event.stopPropagation();selectOrigin(${i})">Escolher</button></div><div class="origin-body"><p><strong>Perícias treinadas:</strong> ${pTxt}.</p><p><strong>Poder:</strong> ${o.poder}</p></div>;
+originListEl.appendChild(card);
+});
+function toggleOrigin(i){document.getElementById('orig-card-'+i).classList.toggle('open')}
+function changeAttr(a, d){
+const cur = state.attrs[a];
+const nxt = cur + d;
+if(nxt < 0 || nxt > 3) return;
+if(d > 0 && state.points <= 0) return;
+state.attrs[a] = nxt;
+state.points -= d;
+document.getElementById('val-'+a).innerText = nxt;
+document.getElementById('pointsLeft').innerText = state.points;
+}
+function goStep(n){
+document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+document.getElementById('step-'+n).classList.add('active');
+for(let i=1;i<=4;i++){
+document.getElementById('nav-'+i).classList.toggle('active', i<=n);
+if(i<4) document.getElementById('line-'+i).classList.toggle('active', i<n);
+}
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function selectOrigin(i){state.origin = origens[i]; goStep(3)}
+function selectClass(c){state.charClass = c; goStep(4)}
+function finishCharacter(){
+const name = document.getElementById('inputCharName').value || 'Agente Sem Nome';
+const player = document.getElementById('inputPlayerName').value || 'Desconhecido';
+const origName = state.origin ? state.origin.nome : 'Sem Origem';
+const clsName = state.charClass || 'Mundano';
+const vig = state.attrs.VIG, pre = state.attrs.PRE;
+let pv = 8+vig, san = 8, pe = 1+pre;
+if(clsName==='Combatente'){pv=20+vig;san=12;pe=2+pre}
+else if(clsName==='Especialista'){pv=16+vig;san=16;pe=3+pre}
+else if(clsName==='Ocultista'){pv=12+vig;san=20;pe=4+pre}
+if(origName==='Desgarrado') pv+=1;
+if(origName==='Vítima') san+=1;
+if(origName==='Universitário') pe+=1;
+if(origName==='Cultista Arrependido') san=Math.floor(san/2);
+document.getElementById('sheetTitle').innerText = name;
+document.getElementById('sheetSubtitle').innerText = ${origName} • ${clsName} (NEX 5%) • Jogador: ${player};
+document.getElementById('sheetPvCur').value = pv;
+document.getElementById('sheetPvMax').value = pv;
+document.getElementById('sheetSanCur').value = san;
+document.getElementById('sheetSanMax').value = san;
+document.getElementById('sheetPeCur').value = pe;
+document.getElementById('sheetPeMax').value = pe;
+const tr = state.origin ? state.origin.pericias : [];
+const skEl = document.getElementById('sheetSkills');
+skEl.innerHTML = '';
+todasPericias.forEach(p => {
+const isTr = tr.includes(p.nome);
+const b = isTr ? 5 : 0;
+const chip = document.createElement('div');
+chip.className = 'skill-chip' + (isTr ? ' trained' : '');
+chip.innerHTML = <span>${p.nome} (${p.attr}) <strong>+${b}</strong></span><button class="btn-purple" style="padding:3px 8px;font-size:.72rem" onclick="rollSkill('${p.nome}','${p.attr}',${b})">Rolar</button>;
+skEl.appendChild(chip);
+});
+document.getElementById('sheetOriginPower').innerText = state.origin ? state.origin.poder : 'Nenhum poder de origem.';
+const bio = [document.getElementById('inputAppearance').value, document.getElementById('inputPersonality').value, document.getElementById('inputHistory').value, document.getElementById('inputGoal').value].filter(Boolean).join(' | ');
+document.getElementById('sheetBio').innerText = bio;
+document.getElementById('wizardNav').style.display = 'none';
+document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+document.getElementById('step-sheet').classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function rollSkill(name, attr, bonus){
+const count = state.attrs[attr];
+let rolls = [], res = 0;
+if(count <= 0){
+const r1 = Math.floor(Math.random()*20)+1, r2 = Math.floor(Math.random()*20)+1;
+rolls = [r1, r2]; res = Math.min(r1, r2) + bonus;
+} else {
+for(let i=0;i<count;i++) rolls.push(Math.floor(Math.random()*20)+1);
+res = Math.max(...rolls) + bonus;
+}
+document.getElementById('rollOutput').innerHTML = Teste de <strong>${name}</strong> (${attr}): [${rolls.join(', ')}] + ${bonus} = <strong style="color:#a855f7;font-size:1.2rem">${res}</strong>;
+}
+function resetWizard(){
+document.getElementById('wizardNav').style.display = 'flex';
+goStep(1);
+}
 
-                <div class="dice-bar" id="rollOutput">Clique em qualquer perícia abaixo para rolar os dados automaticamente...</div>
-
-                <h3 style="margin-bottom: 10px; font-size: 1rem; color: var(--text-muted);">PERÍCIAS DO AGENTE (Roxo = Treinada +5)</h3>
-                <div class="skills-grid" id="sheetSkills"></div>
-
-                <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 15px;">
-                    <h3 style="margin-bottom: 8px; font-size: 1rem; color: var(--text-muted);">PODER DE ORIGEM & ANOTAÇÕES</h3>
-                    <p id="sheetOriginPower" style="color: #e4e4e7; font-size: 0.9rem; margin-bottom: 10px;"></p>
-                    <p id="sheetBio" style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5;"></p>
-                </div>
-            </div>
-        </section>
-    </div>    <script>
-        const origens = [
-            { nome: "Acadêmico", pericias: ["Ciências", "Investigação"], poder: "Saber é Poder: Gasta 2 PE para receber +5 em testes de Intelecto." },
-            { nome: "Agente de Saúde", pericias: ["Intuição", "Medicina"], poder: "Técnica Medicinal: Soma seu Intelecto no total de PV curados." },
-            { nome: "Amnésico", pericias: [], poder: "Vislumbres do Passado: Duas perícias escolhidas pelo mestre + poder de memória." },
-            { nome: "Artista", pericias: ["Artes", "Enganação"], poder: "Magnum Opus: Recebe +5 em testes de Presença contra quem conhece sua obra." },
-            { nome: "Atleta", pericias: ["Acrobacia", "Atletismo"], poder: "110%: Gasta 2 PE para receber +5 em testes de Força ou Agilidade." },
-            { nome: "Chef", pericias: ["Fortitude", "Profissão"], poder: "Ingrediente Secreto: Prepara refeições que concedem bônus ao grupo." },
-            { nome: "Cientista Forense", pericias: ["Ciências", "Investigação"], poder: "Investigação Científica: Gasta 2 PE para encontrar pistas adicionais na cena." },
-            { nome: "Criminoso", pericias: ["Crime", "Furtividade"], poder: "O Crime Compensa: Pode guardar um item ilícito sem contar no limite de categoria." },
-            { nome: "Cultista Arrependido", pericias: ["Ocultismo", "Religião"], poder: "Traços do Outro Lado: Começa com um poder paranormal, mas perde metade da Sanidade inicial." },
-            { nome: "Desgarrado", pericias: ["Fortitude", "Sobrevivência"], poder: "Calejado: Recebe +1 PV para cada 5% de NEX." },
-            { nome: "Dublê", pericias: ["Pilotagem", "Reflexos"], poder: "Destemido: Gasta 2 PE para receber +5 em testes de resistência contra perigos físicos." },
-            { nome: "Engenheiro", pericias: ["Profissão", "Tecnologia"], poder: "Ferramentas Favoritas: Um item escolhido tem sua categoria reduzida em I." },
-            { nome: "Escritor", pericias: ["Artes", "Atualidades"], poder: "Bagagem de Leitura: Gasta 2 PE para tornar-se treinado em uma perícia até o fim da cena." },
-            { nome: "Executivo", pericias: ["Diplomacia", "Profissão"], poder: "Processo Otimizado: Gasta 2 PE para receber +5 em testes prolongados." },
-            { nome: "Gaudério Abutre", pericias: ["Luta", "Pilotagem"], poder: "Fraternidade Abutre: Recebe +5 em testes de ajuda ou flanqueio com aliados." },
-            { nome: "Ginasta", pericias: ["Acrobacia", "Reflexos"], poder: "Mobilidade Acrobática: Recebe +2 na Defesa e +3m de deslocamento." },
-            { nome: "Investigador", pericias: ["Investigação", "Percepção"], poder: "Faro para Pistas: Gasta 1 PE para receber +5 em Investigação ou Percepção." },
-            { nome: "Jornalista", pericias: ["Atualidades", "Investigação"], poder: "Fontes Confiáveis: Gasta 2 PE para obter informações privilegiadas sobre um caso." },
-            { nome: "Lutador", pericias: ["Luta", "Reflexos"], poder: "Mão Pesada: Recebe +2 em rolagens de dano corpo a corpo." },
-            { nome: "Magnata", pericias: ["Diplomacia", "Pilotagem"], poder: "Patrocinador da Ordem: Seu limite de crédito é sempre considerado um nível acima." },
-            { nome: "Mercenário", pericias: ["Iniciativa", "Intimidação"], poder: "Posição de Combate: No primeiro turno, gasta 2 PE para ganhar uma ação de movimento extra." },
-            { nome: "Militar", pericias: ["Pontaria", "Tática"], poder: "Para Bellum: Recebe +2 em rolagens de dano com armas de fogo." },
-            { nome: "Operário", pericias: ["Fortitude", "Profissão"], poder: "Ferramenta de Trabalho: Recebe +1 em ataque, dano e margem de ameaça com uma ferramenta." },
-            { nome: "Policial", pericias: ["Percepção", "Pontaria"], poder: "Patrulha: Recebe +2 na Defesa." },
-            { nome: "Professor", pericias: ["Ciências", "Intuição"], poder: "Aula de Campo: Gasta 2 PE para conceder +1 em um atributo para um aliado na cena." },
-            { nome: "Religioso", pericias: ["Religião", "Vontade"], poder: "Acalentar: Recebe +5 em Religião para acalmar e recupera mais Sanidade." },
-            { nome: "Revoltado", pericias: ["Furtividade", "Vontade"], poder: "Antes Só: Recebe +2 em testes de resistência quando está sem aliados adjacentes." },
-            { nome: "Servidor Público", pericias: ["Intuição", "Vontade"], poder: "Espírito Cívico: Gasta 1 PE para aumentar o bônus ao prestar ajuda." },
-            { nome: "Teórico da Conspiração", pericias: ["Investigação", "Ocultismo"], poder: "Eu Já Sabia: Recebe resistência a dano mental igual ao seu Intelecto." },
-            { nome: "T.I.", pericias: ["Investigação", "Tecnologia"], poder: "Motor de Busca: Usa Tecnologia no lugar de outras perícias quando tem acesso à internet." },
-            { nome: "Trabalhador Rural", pericias: ["Adestramento", "Sobrevivência"], poder: "Desbravador: Não sofre penalidade de deslocamento em terreno difícil." },
-            { nome: "Trambiqueiro", pericias: ["Crime", "Enganação"], poder: "Impostor: Gasta 2 PE para substituir um teste de perícia por Enganação." },
-            { nome: "Universitário", pericias: ["Atualidades", "Investigação"], poder: "Dedicação: Recebe +1 PE adicional e seu limite de PE por turno aumenta em +1." },
-            { nome: "Vítima", pericias: ["Reflexos", "Vontade"], poder: "Cicatrizes Psicológicas: Recebe +1 de Sanidade para cada 5% de NEX." }
-        ];
-
-        const todasPericias = [
-            { nome: "Acrobacia", attr: "AGI" }, { nome: "Adestramento", attr: "PRE" },
-            { nome: "Artes", attr: "PRE" }, { nome: "Atletismo", attr: "FOR" },
-            { nome: "Atualidades", attr: "INT" }, { nome: "Ciências", attr: "INT" },
-            { nome: "Crime", attr: "AGI" }, { nome: "Diplomacia", attr: "PRE" },
-            { nome: "Enganação", attr: "PRE" }, { nome: "Fortitude", attr: "VIG" },
-            { nome: "Furtividade", attr: "AGI" }, { nome: "Iniciativa", attr: "AGI" },
-            { nome: "Intimidação", attr: "PRE" }, { nome: "Intuição", attr: "PRE" },
-            { nome: "Investigação", attr: "INT" }, { nome: "Luta", attr: "FOR" },
-            { nome: "Medicina", attr: "INT" }, { nome: "Ocultismo", attr: "INT" },
-            { nome: "Percepção", attr: "PRE" }, { nome: "Pilotagem", attr: "AGI" },
-            { nome: "Pontaria", attr: "AGI" }, { nome: "Profissão", attr: "INT" },
-            { nome: "Reflexos", attr: "AGI" }, { nome: "Religião", attr: "PRE" },
-            { nome: "Sobrevivência", attr: "INT" }, { nome: "Tática", attr: "INT" },
-            { nome: "Tecnologia", attr: "INT" }, { nome: "Vontade", attr: "PRE" }
-        ];
-
-        let state = { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, points: 4, origin: null, charClass: null };
-
-        const originListEl = document.getElementById('originList');
-        origens.forEach((o, index) => {
-            const card = document.createElement('div');
-            card.className = 'origin-card';
-            card.id = `orig-card-${index}`;
-            const periciasTxt = o.pericias.length ? o.pericias.join(' e ') : 'Escolha do Mestre';
-            card.innerHTML = `
-                <div class="origin-header" onclick="toggleOrigin(${index})">
-                    <div class="origin-title"><span>▼</span> ${o.nome}</div>
-                    <button class="btn-purple" onclick="event.stopPropagation(); selectOrigin(${index})">Escolher</button>
-                </div>
-                <div class="origin-body">
-                    <p><strong>Perícias treinadas:</strong> ${periciasTxt}.</p>
-                    <p><strong>Poder:</strong> ${o.poder}</p>
-                </div>`;
-            originListEl.appendChild(card);
-        });
-
-        function toggleOrigin(idx) { document.getElementById(`orig-card-${idx}`).classList.toggle('open'); }
-
-        function changeAttr(attr, delta) {
-            const current = state.attrs[attr];
-            const next = current + delta;
-            if (next < 0 || next > 3) return;
-            if (delta > 0 && state.points <= 0) return;
-            state.attrs[attr] = next;
-            state.points -= delta;
-            document.getElementById(`val-${attr}`).innerText = next;
-            document.getElementById('pointsLeft').innerText = state.points;
-        }
-
-        function goStep(stepNum) {
-            document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
-            document.getElementById(`step-${stepNum}`).classList.add('active');
-            for (let i = 1; i <= 4; i++) {
-                const nav = document.getElementById(`nav-${i}`);
-                if (i <= stepNum) nav.classList.add('active');
-                else nav.classList.remove('active');
-                if (i < 4) {
-                    const line = document.getElementById(`line-${i}`);
-                    if (i < stepNum) line.classList.add('active');
-                    else line.classList.remove('active');
-                }
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function selectOrigin(idx) { state.origin = origens[idx]; goStep(3); }
-        function selectClass(clsName) { state.charClass = clsName; goStep(4); }
-
-        function finishCharacter() {
-            const name = document.getElementById('inputCharName').value || 'Agente Sem Nome';
-            const player = document.getElementById('inputPlayerName').value || 'Desconhecido';
-            const origName = state.origin ? state.origin.nome : 'Sem Origem';
-            const clsName = state.charClass || 'Mundano';
-
-            const vig = state.attrs.VIG;
-            const pre = state.attrs.PRE;
-            let pv = 8 + vig, san = 8, pe = 1 + pre;
-
-            if (clsName === 'Combatente') { pv = 20 + vig; san = 12; pe = 2 + pre; }
-            else if (clsName === 'Especialista') { pv = 16 + vig; san = 16; pe = 3 + pre; }
-            else if (clsName === 'Ocultista') { pv = 12 + vig; san = 20; pe = 4 + pre; }
-
-            if (origName === 'Desgarrado') pv += 1;
- if (origName === 'Vítima') san += 1;
-            if (origName === 'Universitário') pe += 1;
-            if (origName === 'Cultista Arrependido') san = Math.floor(san / 2);
-
-            document.getElementById('sheetTitle').innerText = name;
-            document.getElementById('sheetSubtitle').innerText = `${origName} • ${clsName} (NEX 5%) • Jogador: ${player}`;
-
-            document.getElementById('sheetPvCur').value = pv;
-            document.getElementById('sheetPvMax').value = pv;
-            document.getElementById('sheetSanCur').value = san;
-            document.getElementById('sheetSanMax').value = san;
-            document.getElementById('sheetPeCur').value = pe;
-            document.getElementById('sheetPeMax').value = pe;
-
-            const trainedList = state.origin ? state.origin.pericias : [];
-            const skillsEl = document.getElementById('sheetSkills');
-            skillsEl.innerHTML = '';
-
-            todasPericias.forEach(p => {
-                const isTrained = trainedList.includes(p.nome);
-                const bonus = isTrained ? 5 : 0;
-                const chip = document.createElement('div');
-                chip.className = 'skill-chip' + (isTrained ? ' trained' : '');
-                chip.innerHTML = `<span>${p.nome} (${p.attr}) <strong>+${bonus}</strong></span> <button class="btn-purple" style="padding: 3px 8px; font-size: 0.72rem;" onclick="rollSkill('${p.nome}', '${p.attr}', ${bonus})">Rolar</button>`;
-                skillsEl.appendChild(chip);
-            });
-
-            document.getElementById('sheetOriginPower').innerText = state.origin ? state.origin.poder : 'Nenhum poder de origem.';
-            const app = document.getElementById('inputAppearance').value;
-            const pers = document.getElementById('inputPersonality').value;
-            const hist = document.getElementById('inputHistory').value;
-            const goal = document.getElementById('inputGoal').value;
-            document.getElementById('sheetBio').innerText = [app, pers, hist, goal].filter(Boolean).join(' | ');
-
-            document.getElementById('wizardNav').style.display = 'none';
-            document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
-            document.getElementById('step-sheet').classList.add('active');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function rollSkill(name, attr, bonus) {
-            const count = state.attrs[attr];
-            let rolls = [];
-            let res = 0;
-            if (count <= 0) {
-                const r1 = Math.floor(Math.random() * 20) + 1;
-                const r2 = Math.floor(Math.random() * 20) + 1;
-                rolls = [r1, r2];
-                res = Math.min(r1, r2) + bonus;
-            } else {
-                for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * 20) + 1);
-                res = Math.max(...rolls) + bonus;
-            }
-            document.getElementById('rollOutput').innerHTML = `Teste de <strong>${name}</strong> (${attr}): [${rolls.join(', ')}] + ${bonus} = <strong style="color: #a855f7; font-size: 1.2rem;">${res}</strong>`;
-        }
-
-        function resetWizard() {
-            document.getElementById('wizardNav').style.display = 'flex';
-            goStep(1);
-        }
-    </script>
-</body>
-</html>
+s
