@@ -1,0 +1,62 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111116">
+<title>Mesa Arcana — RPG</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">✦</div>
+    <div><b>MESA ARCANA</b><small>GERENCIADOR DE RPG</small></div>
+  </div>
+  <div class="side-label">ESPAÇO DE JOGO</div>
+  <nav id="nav">
+    <button class="nav-item active" data-view="home">⌂ <span>Visão geral</span></button>
+    <button class="nav-item" data-view="characters">♙ <span>Personagens</span></button>
+    <button class="nav-item" data-view="campaigns">▤ <span>Campanhas</span></button>
+    <button class="nav-item" data-view="gm">◈ <span>Painel do mestre</span></button>
+    <button class="nav-item" data-view="library">▣ <span>Biblioteca</span></button>
+    <button class="nav-item" data-view="dice">⚄ <span>Rolagem de dados</span></button>
+    <button class="nav-item" data-view="combat">⚔ <span>Combate</span></button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="status-dot"></div>
+    <span>Dados salvos neste navegador</span>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div>
+    <div class="eyebrow">SEU UNIVERSO, SUAS REGRAS</div>
+    <h1 id="page-title">Visão geral</h1>
+  </div>
+  <div class="top-actions">
+    <button class="btn subtle" id="import-btn">Importar</button>
+    <button class="btn primary" id="export-btn">Exportar backup</button>
+    <input type="file" id="import-file" accept="application/json" hidden>
+  </div>
+</header>
+
+<div id="app" class="content"></div>
+
+<footer>
+MESA ARCANA <span>•</span> Projeto independente para organizar suas mesas de RPG.
+</footer>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <section class="modal" id="modal"></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
